@@ -30,14 +30,14 @@ jobs:
           enablement: true
       - run: pnpm exec vite build
       - name: Add SPA fallback
+        run: cp dist/public/index.html dist/public/404.html
+      # Opens each page and saves its finished text into <page>.html (GitHub
+      # Pages serves it at /page), so AI tools and search engines can read it.
+      # The "!" page is saved but left out of llms.txt.
+      - name: Save each page's text into its HTML, so AI tools can read it
         run: |
-          cp dist/public/index.html dist/public/404.html
-          mkdir -p dist/public/registered
-          cp dist/public/index.html dist/public/registered/index.html
-          for page in call privacy terms; do
-            mkdir -p dist/public/$page
-            cp dist/public/index.html dist/public/$page/index.html
-          done
+          node scripts/prerender.mjs dist/public --site https://theflow.7bandfinancialagency.com \
+            --llms scripts/llms-intro.md / /map /call /privacy /terms '!/registered'
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist/public
