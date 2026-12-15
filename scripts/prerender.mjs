@@ -69,6 +69,9 @@ const browser = await chromium.launch({
   args: ["--no-sandbox"],
 });
 const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+// Only the site's own files load. Outside services (booking forms, video,
+// fonts) keep connections open forever and aren't saved into the page anyway.
+await context.route(/^https?:\/\/(?!127\.0\.0\.1[:/])/, (r) => r.abort());
 // Keep first-visit pop-ups (welcome cards) out of the saved copy.
 await context.addInitScript(() => {
   window.__PRERENDER__ = true;
@@ -86,8 +89,9 @@ const errors = [];
 for (const { route, list } of routes) {
   const page = await context.newPage();
   page.on("pageerror", (e) => errors.push(`${route}: ${e.message}`));
-  await page.goto(base + route, { waitUntil: "networkidle", timeout: 60000 });
-  await page.waitForTimeout(400);
+  await page.goto(base + route, { waitUntil: "load", timeout: 60000 });
+  await page.waitForLoadState("networkidle", { timeout: 10000 }).catch(() => {});
+  await page.waitForTimeout(600);
   const snap = await page.evaluate(() => {
     const root = document.getElementById("root").cloneNode(true);
     // Embedded forms and scripts load again when the app starts; don't save them twice.
