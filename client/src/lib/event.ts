@@ -205,7 +205,7 @@ export const HOST_STATS: HostStat[] = [
 ];
 
 export const HOST_BIO =
-  "Malik East is a licensed life insurance agent, the founder of 7Band Financial Agency and Arise Credit Pro, and the author of The American Money Tree (coming soon). He has been licensed since 2020. He earned a B.S. in Computer Networking and Information Technology from Alcorn State University in 2019, bringing a systems-minded perspective to financial education. His story began in 7th grade learning the saxophone — music taught him timing, rhythm, and harmony, and the same principles now guide the 7-Level Generational Wealth Blueprint he uses to help families build wealth that outlasts them by 100 years.";
+  "Malik East is a licensed life insurance agent, the founder of 7Band Financial Agency and Arise Credit Pro, and the author of The American Money Tree, a plain-language owner's manual for indexed universal life insurance, out now on Amazon. He has been licensed since 2020. He earned a B.S. in Computer Networking and Information Technology from Alcorn State University in 2019, bringing a systems-minded perspective to financial education. His story began in 7th grade learning the saxophone — music taught him timing, rhythm, and harmony, and the same principles now guide the 7-Level Generational Wealth Blueprint he uses to help families build wealth that outlasts them by 100 years.";
 
 export const HOST_QUOTE =
   "Every time a client reaches a financial goal, it's music to my ears.";
