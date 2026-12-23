@@ -57,3 +57,14 @@ describe("launch date", () => {
     expect(getEventDate(now).toISOString()).toBe("2026-12-19T16:30:00.000Z");
   });
 });
+
+describe("skipped Saturdays", () => {
+  it("skips December 26 and counts down to January 2", () => {
+    expect(getEventDate(at("2026-12-23T09:00:00-06:00")).toISOString()).toBe("2027-01-02T16:30:00.000Z");
+    expect(getEventDate(at("2026-12-26T10:00:00-06:00")).toISOString()).toBe("2027-01-02T16:30:00.000Z");
+  });
+
+  it("still counts down to December 19 the week before", () => {
+    expect(getEventDate(at("2026-12-16T09:00:00-06:00")).toISOString()).toBe("2026-12-19T16:30:00.000Z");
+  });
+});
