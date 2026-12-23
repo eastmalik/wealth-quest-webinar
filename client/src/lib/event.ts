@@ -29,6 +29,14 @@ export const EVENT_TIME_ZONE = "America/Chicago";
  */
 export const LAUNCH_DATE = { year: 2026, month: 12, day: 12 } as const;
 
+/**
+ * Saturdays with no webinar (holidays). The countdown, form and dates skip
+ * straight to the next live Saturday. Dates are in Central time.
+ */
+export const SKIPPED_DATES: { year: number; month: number; day: number }[] = [
+  { year: 2026, month: 12, day: 26 }, // the day after Christmas
+];
+
 const DAY_MS = 86_400_000;
 
 /** Wall-clock parts of `date` in the event's time zone. */
@@ -74,8 +82,20 @@ function zonedTimeToUtc(year: number, month: number, day: number, hour: number, 
  */
 export function getEventDate(now: Date = new Date()): Date {
   const launch = launchStart();
-  const weekly = nextWeeklySession(now);
-  return weekly.getTime() < launch.getTime() ? launch : weekly;
+  let from = now;
+  for (let i = 0; i <= SKIPPED_DATES.length; i++) {
+    const weekly = nextWeeklySession(from);
+    const next = weekly.getTime() < launch.getTime() ? launch : weekly;
+    if (!isSkipped(next)) return next;
+    // Look again just after the skipped session's window.
+    from = new Date(next.getTime() + WEEKLY_SCHEDULE.durationMinutes * 60_000);
+  }
+  throw new Error("every upcoming session is skipped");
+}
+
+function isSkipped(start: Date): boolean {
+  const p = zonedParts(start);
+  return SKIPPED_DATES.some((d) => d.year === p.year && d.month === p.month && d.day === p.day);
 }
 
 /** Start of the launch session. */
